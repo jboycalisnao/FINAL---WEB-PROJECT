@@ -182,6 +182,10 @@ function loadSavedProgress() {
         });
       }
     }
+    const savedName = localStorage.getItem("kinaadman_traveler_name");
+    if (savedName && exportNameInput) {
+      exportNameInput.value = savedName;
+    }
   } catch (e) {
     console.warn("Could not load saved progress or custom cards:", e);
   }
@@ -1497,7 +1501,12 @@ function setupEventListeners() {
   }
 
   if (exportNameInput) {
-    exportNameInput.addEventListener("input", renderExportCardCanvas);
+    exportNameInput.addEventListener("input", () => {
+      try {
+        localStorage.setItem("kinaadman_traveler_name", exportNameInput.value);
+      } catch (e) {}
+      renderExportCardCanvas();
+    });
   }
 
   if (downloadCardBtn) {
