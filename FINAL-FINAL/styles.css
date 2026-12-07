@@ -46,6 +46,17 @@ button {
   cursor: pointer;
 }
 
+/* Top Project Banner */
+.top-banner {
+  background: #2f2118;
+  color: #ead7b6;
+  border-bottom: 1px solid #6b4e37;
+  text-align: center;
+  padding: 8px 16px;
+  font: 11px/1.4 'DM Mono', monospace;
+  letter-spacing: 0.8px;
+}
+
 /* Outer Shell */
 .shell {
   max-width: 1440px;
@@ -66,34 +77,22 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-.brand-mark {
-  width: 46px;
-  height: 46px;
-  border: 2px solid #d9b77d;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: #5a3d2b;
-  box-shadow: inset 0 0 0 4px rgba(217, 183, 125, 0.12);
-  color: #d9b77d;
 }
 
 .brand h1 {
-  font: 26px 'Rye', serif;
-  letter-spacing: 2px;
+  font: 32px 'Rye', serif;
+  letter-spacing: 2.5px;
   margin: 0;
   color: #f4dfb9;
+  line-height: 1.1;
 }
 
 .brand small {
   display: block;
-  font: 10px 'DM Mono', monospace;
-  letter-spacing: 2px;
+  font: 11px 'DM Mono', monospace;
+  letter-spacing: 2.2px;
   color: #d3b88e;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .top-actions {
@@ -170,15 +169,14 @@ button {
 .hero h2 {
   font: clamp(29px, 4vw, 48px) 'Rye', serif;
   line-height: 1.08;
-  margin: 10px 0 9px;
+  margin: 0 0 10px;
   color: #4b3223;
-  max-width: 700px;
 }
 
 .hero p {
   margin: 0;
   color: #72583f;
-  max-width: 650px;
+  width: 100%;
   font-size: 14px;
   line-height: 1.65;
 }
@@ -742,18 +740,28 @@ button {
 
 .stamp {
   aspect-ratio: 1;
-  border: 1px dashed #9f8057;
+  border: 1px dashed #8a8a8a;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #9b805d;
-  background: #e8d9bd;
-  opacity: 0.65;
-  transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #b5b5b5;
+  background: #525252;
+  opacity: 0.55;
+  filter: grayscale(1);
+  transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease, filter 0.2s ease;
+}
+
+.stamp-label {
+  font: 700 10px/1 'DM Mono', monospace;
+  letter-spacing: 0.5px;
 }
 
 .stamp.earned {
   opacity: 1;
+  filter: none;
   background: #f3d99f;
   border: 2px solid #bd8a3f;
   color: #80532a;
@@ -827,10 +835,11 @@ button {
   color: #d7c09a;
   padding: 14px 28px;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 12px;
   flex-wrap: wrap;
-  font: 9px 'DM Mono', monospace;
+  font: 10px 'DM Mono', monospace;
   letter-spacing: 1px;
 }
 
@@ -1383,7 +1392,7 @@ button {
     padding: 8px 3px 13px;
   }
   .brand h1 {
-    font-size: 21px;
+    font-size: 25px;
   }
   .top-pill {
     padding: 6px 10px;

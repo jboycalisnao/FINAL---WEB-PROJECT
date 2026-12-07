@@ -238,17 +238,18 @@ function render() {
   progressBar.style.width = `${pct}%`;
 
   // Update stamps in passport using clean SVG vector icons
-  const earnedIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-  const lockedIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  const earnedIconSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const lockedIconSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
-  // Render 5 district passport badge stamps
+  // Render 5 district passport badge stamps (greyed out until all places in the district are collected)
   const districtStamps = [1, 2, 3, 4, 5].map(dNum => {
     const dStations = allStations.filter(s => s.districtNumber === dNum);
     const dVisited = dStations.filter(s => visited.has(s.id)).length;
     const isCompleted = dStations.length > 0 && dVisited === dStations.length;
     return `
-      <div class="stamp ${isCompleted ? 'earned' : ''}" title="District ${dNum} (${dVisited}/${dStations.length})" aria-label="District ${dNum} stamp: ${isCompleted ? 'earned' : 'locked'}">
+      <div class="stamp ${isCompleted ? 'earned' : ''}" title="District ${dNum} (${dVisited}/${dStations.length})" aria-label="District ${dNum} stamp: ${isCompleted ? 'earned' : 'locked'} (${dVisited} of ${dStations.length})">
         ${isCompleted ? earnedIconSvg : lockedIconSvg}
+        <span class="stamp-label">D${dNum}</span>
       </div>
     `;
   }).join("");
@@ -263,8 +264,8 @@ function render() {
     }
   });
 
-  // Update coins (120 initial + 15 per discovered station)
-  coinCount.textContent = 120 + visitedCount * 15;
+  // Update coins (0 initial + 15 per discovered station)
+  coinCount.textContent = visitedCount * 15;
 
   // Update daily quest display
   renderDailyQuest();
