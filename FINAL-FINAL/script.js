@@ -132,6 +132,15 @@ const confirmProceedBtn = document.getElementById("confirmProceedBtn");
 let editingCardIndex = 0;
 let confirmActionCallback = null;
 
+// Export Passport Card Elements
+const openExportCardBtn = document.getElementById("openExportCardBtn");
+const exportModal = document.getElementById("exportModal");
+const exportCloseBtn = document.getElementById("exportCloseBtn");
+const exportCancelBtn = document.getElementById("exportCancelBtn");
+const exportNameInput = document.getElementById("exportNameInput");
+const exportCardCanvas = document.getElementById("exportCardCanvas");
+const downloadCardBtn = document.getElementById("downloadCardBtn");
+
 /**
  * Returns filtered stations based on activeDistrict
  */
@@ -829,6 +838,275 @@ function resetActiveDeckToDefault() {
 }
 
 /**
+ * Draw a rounded rectangle path on canvas
+ */
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/**
+ * Render the traveler's passport card (name, points, and 5 district stamps) onto canvas
+ */
+function renderExportCardCanvas() {
+  if (!exportCardCanvas) return;
+  const ctx = exportCardCanvas.getContext("2d");
+  if (!ctx) return;
+
+  const W = exportCardCanvas.width;
+  const H = exportCardCanvas.height;
+
+  const travelerName = (exportNameInput && exportNameInput.value.trim()) || "Panay Explorer";
+  const points = visited.size * 15;
+  const totalStations = allStations.length;
+  const pct = totalStations > 0 ? Math.round((visited.size / totalStations) * 100) : 0;
+
+  // Background leather gradient
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, "#4a3627");
+  bgGrad.addColorStop(0.55, "#55402f");
+  bgGrad.addColorStop(1, "#3f2d20");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer gold border
+  ctx.strokeStyle = "#d0ad78";
+  ctx.lineWidth = 4;
+  drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 18);
+  ctx.stroke();
+
+  // Inner subtle border
+  ctx.strokeStyle = "#a78352";
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, 32, 32, W - 64, H - 64, 12);
+  ctx.stroke();
+
+  // Header Left: Brand
+  ctx.fillStyle = "#d9b77d";
+  ctx.font = "600 18px 'DM Mono', monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("TRAVELER'S FIELD BOOK", 68, 88);
+
+  ctx.fillStyle = "#f4dfb9";
+  ctx.font = "700 44px 'Rye', Georgia, serif";
+  ctx.fillText("KINAADMAN", 68, 140);
+
+  ctx.fillStyle = "#d3b88e";
+  ctx.font = "500 17px 'DM Mono', monospace";
+  ctx.fillText("THE PANAY HERITAGE QUEST", 68, 170);
+
+  // Header Right: Points Badge
+  const badgeW = 240;
+  const badgeH = 82;
+  const badgeX = W - 68 - badgeW;
+  const badgeY = 68;
+  ctx.fillStyle = "#38271f";
+  drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 10);
+  ctx.fill();
+  ctx.strokeStyle = "#d0ad78";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#d3b88e";
+  ctx.font = "600 14px 'DM Mono', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("POINTS EARNED", badgeX + badgeW / 2, badgeY + 28);
+
+  ctx.fillStyle = "#f3d99f";
+  ctx.font = "700 32px 'DM Sans', sans-serif";
+  ctx.fillText(`${points} pts`, badgeX + badgeW / 2, badgeY + 64);
+
+  // Divider line
+  ctx.strokeStyle = "rgba(208, 173, 120, 0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(68, 200);
+  ctx.lineTo(W - 68, 200);
+  ctx.stroke();
+
+  // Traveler Name Section
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#d3b88e";
+  ctx.font = "600 15px 'DM Mono', monospace";
+  ctx.fillText("PASSPORT HOLDER", 68, 240);
+
+  ctx.fillStyle = "#fff5e1";
+  ctx.font = "700 40px 'DM Sans', 'Segoe UI', sans-serif";
+  ctx.fillText(travelerName, 68, 288, W - 136);
+
+  ctx.fillStyle = "#d7c09a";
+  ctx.font = "500 17px 'DM Mono', monospace";
+  ctx.fillText(`${visited.size} / ${totalStations} STATIONS DISCOVERED  ·  ${pct}% COMPLETE`, 68, 326);
+
+  // 5 District Stamps Section
+  ctx.fillStyle = "#d9b77d";
+  ctx.font = "600 15px 'DM Mono', monospace";
+  ctx.fillText("DISTRICT PASSPORT STAMPS", 68, 378);
+
+  const stampRadius = 64;
+  const startX = 148;
+  const stepX = 226;
+  const stampY = 472;
+
+  for (let dNum = 1; dNum <= 5; dNum++) {
+    const dStations = allStations.filter(s => s.districtNumber === dNum);
+    const dVisited = dStations.filter(s => visited.has(s.id)).length;
+    const isCompleted = dStations.length > 0 && dVisited === dStations.length;
+    const cx = startX + (dNum - 1) * stepX;
+
+    ctx.save();
+    if (isCompleted) {
+      // Earned gold stamp
+      ctx.fillStyle = "#f3d99f";
+      ctx.beginPath();
+      ctx.arc(cx, stampY, stampRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#bd8a3f";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f8ebcb";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, stampY, stampRadius - 6, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Checkmark vector
+      ctx.strokeStyle = "#80532a";
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 14, stampY - 14);
+      ctx.lineTo(cx - 4, stampY - 4);
+      ctx.lineTo(cx + 16, stampY - 24);
+      ctx.stroke();
+
+      ctx.fillStyle = "#80532a";
+      ctx.font = "700 22px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`D${dNum}`, cx, stampY + 28);
+    } else {
+      // Greyed out incomplete stamp
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = "#525252";
+      ctx.beginPath();
+      ctx.arc(cx, stampY, stampRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = "#8a8a8a";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Simple lock vector icon
+      ctx.strokeStyle = "#b5b5b5";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.rect(cx - 11, stampY - 14, 22, 16);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, stampY - 14, 7, Math.PI, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#b5b5b5";
+      ctx.font = "700 22px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`D${dNum}`, cx, stampY + 30);
+    }
+    ctx.restore();
+
+    // Progress count below each stamp
+    ctx.fillStyle = isCompleted ? "#f3d99f" : "#bfa88a";
+    ctx.font = "600 15px 'DM Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`${dVisited}/${dStations.length}`, cx, stampY + stampRadius + 28);
+  }
+
+  // Footer inside card
+  const dateStr = new Date().toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  });
+  ctx.strokeStyle = "rgba(208, 173, 120, 0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(68, H - 92);
+  ctx.lineTo(W - 68, H - 92);
+  ctx.stroke();
+
+  ctx.fillStyle = "#d3b88e";
+  ctx.font = "500 15px 'DM Mono', monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("ILOILO PROVINCE · CONGRESSIONAL DISTRICTS 1 TO 5", 68, H - 56);
+
+  ctx.textAlign = "right";
+  ctx.fillText(`ISSUED ${dateStr.toUpperCase()}`, W - 68, H - 56);
+}
+
+/**
+ * Open Export Passport Card modal
+ */
+function openExportModal() {
+  if (!exportModal) return;
+  try {
+    const savedName = localStorage.getItem("kinaadman_traveler_name");
+    if (savedName && exportNameInput && !exportNameInput.value) {
+      exportNameInput.value = savedName;
+    }
+  } catch (e) {}
+
+  renderExportCardCanvas();
+  exportModal.classList.add("show");
+  exportModal.setAttribute("aria-hidden", "false");
+  if (exportNameInput) {
+    exportNameInput.focus();
+  }
+}
+
+/**
+ * Close Export Passport Card modal
+ */
+function closeExportModal() {
+  if (!exportModal) return;
+  exportModal.classList.remove("show");
+  exportModal.setAttribute("aria-hidden", "true");
+}
+
+/**
+ * Download the rendered passport card canvas as a PNG image
+ */
+function downloadExportCardImage() {
+  if (!exportCardCanvas) return;
+  const rawName = (exportNameInput && exportNameInput.value.trim()) || "Panay Explorer";
+  try {
+    localStorage.setItem("kinaadman_traveler_name", rawName);
+  } catch (e) {}
+
+  renderExportCardCanvas();
+
+  const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "explorer";
+  const link = document.createElement("a");
+  link.download = `kinaadman-passport-${slug}.png`;
+  link.href = exportCardCanvas.toDataURL("image/png");
+  link.click();
+
+  showToast("Passport card image downloaded!");
+}
+
+/**
  * Show a temporary toast message
  */
 function showToast(msg) {
@@ -1205,8 +1483,44 @@ function setupEventListeners() {
     });
   }
 
+  // Export Passport Card Modal Actions
+  if (openExportCardBtn) {
+    openExportCardBtn.addEventListener("click", openExportModal);
+  }
+
+  if (exportCloseBtn) {
+    exportCloseBtn.addEventListener("click", closeExportModal);
+  }
+
+  if (exportCancelBtn) {
+    exportCancelBtn.addEventListener("click", closeExportModal);
+  }
+
+  if (exportNameInput) {
+    exportNameInput.addEventListener("input", renderExportCardCanvas);
+  }
+
+  if (downloadCardBtn) {
+    downloadCardBtn.addEventListener("click", downloadExportCardImage);
+  }
+
+  if (exportModal) {
+    exportModal.addEventListener("click", (e) => {
+      if (e.target === exportModal) {
+        closeExportModal();
+      }
+    });
+  }
+
   // Keyboard accessibility
   window.addEventListener("keydown", (e) => {
+    if (exportModal && exportModal.classList.contains("show")) {
+      if (e.code === "Escape") {
+        closeExportModal();
+      }
+      return;
+    }
+
     if (confirmModal && confirmModal.classList.contains("show")) {
       if (e.code === "Escape") {
         closeConfirmModal();

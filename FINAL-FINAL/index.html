@@ -36,6 +36,14 @@
           </svg>
           <b id="coinCount">0</b> points
         </span>
+        <button type="button" class="top-export-btn" id="openExportCardBtn" title="Export your points and stamps as an image card">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export Card
+        </button>
       </div>
     </header>
 
@@ -383,6 +391,42 @@
       <div class="confirm-actions">
         <button type="button" class="secondary" id="confirmCancelBtn">Cancel</button>
         <button type="button" class="danger-btn" id="confirmProceedBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Passport Card Modal -->
+  <div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle" aria-hidden="true">
+    <div class="modal export-modal">
+      <div class="modal-top-row">
+        <div>
+          <div class="eyebrow">TRAVELER ACHIEVEMENT CARD</div>
+          <h3 id="exportModalTitle">Export Passport Card</h3>
+        </div>
+        <button type="button" class="close" id="exportCloseBtn" aria-label="Close export modal">×</button>
+      </div>
+
+      <div class="export-form-section">
+        <div class="form-group">
+          <label for="exportNameInput">Your Name</label>
+          <input type="text" id="exportNameInput" class="crud-input" placeholder="Enter your name (e.g. Juan Dela Cruz)" maxlength="40">
+        </div>
+      </div>
+
+      <div class="export-preview-wrap">
+        <canvas id="exportCardCanvas" width="1200" height="700" aria-label="Passport card image preview"></canvas>
+      </div>
+
+      <div class="export-modal-actions">
+        <button type="button" class="secondary" id="exportCancelBtn">Cancel</button>
+        <button type="button" class="primary" id="downloadCardBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Image
+        </button>
       </div>
     </div>
   </div>
